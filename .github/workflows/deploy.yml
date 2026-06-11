@@ -1,0 +1,56 @@
+name: Deploy Lambda
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@v2
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+
+      - name: Build
+        run: sam build
+
+      - name: Deploy
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+          NAVI225_URL: ${{ vars.NAVI225_URL || 'https://225navi.com/data/data3/' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          sam deploy \
+            --stack-name weekly-225-strategy \
+            --region "$AWS_REGION" \
+            --capabilities CAPABILITY_IAM \
+            --resolve-s3 \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              Navi225Url="$NAVI225_URL" \
+              TelegramBotToken="$TELEGRAM_BOT_TOKEN" \
+              TelegramChatId="$TELEGRAM_CHAT_ID" \
+              DiscordWebhookUrl="$DISCORD_WEBHOOK_URL"

@@ -1,0 +1,7 @@
+.aws-sam/
+.env
+.venv/
+__pycache__/
+*.py[cod]
+outputs/
+*.xlsx

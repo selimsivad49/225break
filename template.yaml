@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Scheduled weekly Nikkei 225 mini strategy notification.
+
+Parameters:
+  Navi225Url:
+    Type: String
+    Default: https://225navi.com/data/data3/
+  TelegramBotToken:
+    Type: String
+    Default: ""
+    NoEcho: true
+  TelegramChatId:
+    Type: String
+    Default: ""
+    NoEcho: true
+  DiscordWebhookUrl:
+    Type: String
+    Default: ""
+    NoEcho: true
+
+Resources:
+  Weekly225StrategyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: weekly-225-strategy
+      Runtime: python3.12
+      Handler: notify_weekly_225_strategy.lambda_handler
+      CodeUri: .
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          NAVI225_URL: !Ref Navi225Url
+          TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+          DISCORD_WEBHOOK_URL: !Ref DiscordWebhookUrl
+      Events:
+        WeeklySchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 8 ? * WED *)
+            ScheduleExpressionTimezone: Asia/Tokyo
+            FlexibleTimeWindow:
+              Mode: "OFF"
+
+Outputs:
+  FunctionName:
+    Description: Lambda function name.
+    Value: !Ref Weekly225StrategyFunction
