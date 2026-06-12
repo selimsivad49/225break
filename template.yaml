@@ -36,10 +36,17 @@ Resources:
           TELEGRAM_CHAT_ID: !Ref TelegramChatId
           DISCORD_WEBHOOK_URL: !Ref DiscordWebhookUrl
       Events:
-        WeeklySchedule:
+        MorningSchedule:
           Type: ScheduleV2
           Properties:
-            ScheduleExpression: cron(0 8 ? * WED *)
+            ScheduleExpression: cron(30 7 ? * MON-SAT *)
+            ScheduleExpressionTimezone: Asia/Tokyo
+            FlexibleTimeWindow:
+              Mode: "OFF"
+        AfternoonSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(40 15 ? * MON-FRI *)
             ScheduleExpressionTimezone: Asia/Tokyo
             FlexibleTimeWindow:
               Mode: "OFF"

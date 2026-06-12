@@ -4,13 +4,25 @@ This repository deploys `notify_weekly_225_strategy.py` to AWS Lambda with AWS S
 
 ## Schedule
 
-The Lambda runs every Wednesday at 08:00 Asia/Tokyo.
+The Lambda runs on this Asia/Tokyo schedule:
+
+- Monday-Saturday at 07:30
+- Monday-Friday at 15:40
 
 Edit `template.yaml` if you want a different schedule:
 
 ```yaml
-ScheduleExpression: cron(0 8 ? * WED *)
-ScheduleExpressionTimezone: Asia/Tokyo
+MorningSchedule:
+  Type: ScheduleV2
+  Properties:
+    ScheduleExpression: cron(30 7 ? * MON-SAT *)
+    ScheduleExpressionTimezone: Asia/Tokyo
+
+AfternoonSchedule:
+  Type: ScheduleV2
+  Properties:
+    ScheduleExpression: cron(40 15 ? * MON-FRI *)
+    ScheduleExpressionTimezone: Asia/Tokyo
 ```
 
 ## GitHub repository settings
